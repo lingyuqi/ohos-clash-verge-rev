@@ -1,0 +1,14 @@
+{
+  "name": "entry_desktop",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "libentry.so": "file:./src/main/cpp/types/libentry",
+    "libvpnbridge.so": "file:./src/main/cpp/types/libvpnbridge",
+    "@ohos-rs/ability": "file:../ohosrsability",
+    "@tauri/app": "file:../tauri"
+  }
+}

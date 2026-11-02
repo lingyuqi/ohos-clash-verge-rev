@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "io.github.clash_verge_rev.clash_verge_rev",
+    "vendor": "Clash Verge Rev",
+    "versionCode": 2005002,
+    "versionName": "2.5.2",
+    "icon": "$media:layered_image",
+    "label": "$string:app_name"
+  }
+}

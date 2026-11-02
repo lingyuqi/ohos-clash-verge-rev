@@ -1,0 +1,74 @@
+name: compliance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  no-signing-material:
+    name: 仓库内不得出现签名材料与签名配置
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 检查签名类文件
+        run: |
+          set -e
+          hits=$(git ls-files | grep -Ei '\.(p12|p7b|cer|pem|csr|keystore|jks|p8|key)$' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::发现签名类文件，禁止入库："; echo "$hits"; exit 1
+          fi
+          hits=$(git ls-files | grep -Ei '(^|/)(material|signature)/' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::发现签名目录，禁止入库："; echo "$hits"; exit 1
+          fi
+          echo "OK: 无签名材料"
+
+      - name: 检查 signingConfigs 必须为空
+        run: |
+          set -e
+          for f in HarmonyOS/build-profile.json5 app-src/src-tauri/gen/ohos/build-profile.json5; do
+            [ -f "$f" ] || continue
+            if ! grep -qE '"signingConfigs"[[:space:]]*:[[:space:]]*\[[[:space:]]*\]' "$f"; then
+              echo "::error::$f 的 signingConfigs 非空（DevEco 自动签名会写回本机路径与口令）"; exit 1
+            fi
+          done
+          echo "OK: signingConfigs 为空"
+
+      - name: 检查无硬编码本机路径
+        run: |
+          set -e
+          # 排除 OHOS 平台路径 /storage/Users/currentUser，只查宿主机家目录
+          hits=$(git grep -n -E '/Users/[A-Za-z0-9_.-]+/|[A-Za-z]:\\\\Users\\\\' -- . ':!*.md' \
+                 | grep -v '/storage/Users/' | grep -v '/Users/someone' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::发现本机绝对路径："; echo "$hits"; exit 1
+          fi
+          echo "OK: 无本机路径"
+
+      - name: 检查 ohdev 补丁占位符未被展开
+        run: |
+          set -e
+          for f in app-src/Cargo.toml app-src/Cargo.lock; do
+            if ! grep -q '__REPO_ROOT__' "$f"; then
+              echo "::error::$f 已被 tools/setup-ohdev-patch.sh 改写为本机绝对路径，禁止提交"
+              exit 1
+            fi
+          done
+          echo "OK: 占位符完好"
+
+  secret-scan:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

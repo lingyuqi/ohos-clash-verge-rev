@@ -1,0 +1,16 @@
+verifyDepsBeforeRun: false
+overrides:
+  rollup: npm:@rollup/wasm-node@^4.54.0
+# pnpm 10+ 默认不执行依赖的安装脚本；未在此声明的包会让 `pnpm install` 以退出码 1 结束，
+# 从而中断 `pnpm install && pnpm build` 这类链式命令。以下取值均经实测：置 false 时
+# `pnpm web:build` 仍可正常产出 dist（esbuild 的二进制由 optionalDependencies 提供）。
+# 若需要 @parcel/watcher 的原生模块（watch 模式），把对应项改成 true 再重装。
+ignoredBuiltDependencies:
+  - esbuild
+allowBuilds:
+  '@parcel/watcher': false
+  core-js: false
+  es5-ext: false
+  esbuild: false
+  meta-json-schema: false
+  unrs-resolver: false

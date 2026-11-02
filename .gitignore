@@ -1,0 +1,51 @@
+# ---- HarmonyOS / DevEco build outputs ----
+oh_modules/
+**/oh_modules/
+build/
+**/build/
+.hvigor/
+**/.hvigor/
+.cxx/
+**/.cxx/
+previewer/
+*.hap
+*.hsp
+*.har
+*.app
+
+# native build outputs (regenerate via app-src/rebuild-so.sh)
+HarmonyOS/entry_desktop/libs/
+HarmonyOS/entry_mobile/libs/
+app-src/src-tauri/gen/ohos/entry_desktop/libs/
+app-src/src-tauri/gen/ohos/entry_mobile/libs/
+
+# ---- signing material: NEVER commit (target A) ----
+*.p12
+*.p7b
+*.cer
+*.pem
+*.csr
+*.keystore
+*.jks
+*.p8
+*.key
+**/material/
+**/signature/
+local.properties
+build-profile.local.json5
+signing-config.local.json5
+
+# ---- local dev ----
+node_modules/
+.pnpm-store/
+dist/
+dist-ssr/
+target/
+*.local
+/.vscode/
+/.idea/
+app-src/.vscode/
+app-src/.idea/
+.DS_Store
+*.log
+*.hprof

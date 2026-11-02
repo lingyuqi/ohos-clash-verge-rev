@@ -1,0 +1,17 @@
+# gitleaks 配置：对 vendored 第三方代码中的测试夹具做路径级豁免。
+# 这些命中在扫描时已逐条人工核验（见审计报告 §3.2），均为公开的上游测试数据，
+# 不是本项目的真实凭据。**不要**在此处添加项目自身代码路径。
+title = "ohos-clash-verge-rev"
+
+[allowlist]
+description = "vendored third-party test fixtures (public, non-secret)"
+paths = [
+  # go-krypto: PKCS#8 / CFB 测试向量（上游公开测试数据）
+  '''deps/mihomo-ohos/openharmony_shims/modules/go-krypto/.*_test\.go''',
+  # mieru: 参数名 credential 触发的通用密钥误报
+  '''deps/mihomo-ohos/openharmony_shims/modules/mieru/pkg/socks5/dialer\.go''',
+  # clash-verge-service-ipc: 上游公开 CI 中的集成测试令牌（非生产凭据）
+  '''deps/clash-verge-service-ipc/\.github/workflows/service-integration\.yml''',
+  # 本地构建产物（.gitignore 已排除，不会进入版本库）
+  '''app-src/target/.*''',
+]
