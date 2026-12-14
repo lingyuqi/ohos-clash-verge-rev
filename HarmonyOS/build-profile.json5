@@ -26,18 +26,6 @@
   },
   "modules": [
     {
-      "name": "entry_mobile",
-      "srcPath": "./entry_mobile",
-      "targets": [
-        {
-          "name": "default",
-          "applyToProducts": [
-            "default"
-          ]
-        }
-      ]
-    },
-    {
       "name": "entry_desktop",
       "srcPath": "./entry_desktop",
       "targets": [

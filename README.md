@@ -71,7 +71,7 @@ hdc install -r HarmonyOS/entry_desktop/build/default/outputs/default/entry_deskt
 ## 目录结构
 
 ```
-HarmonyOS/                     DevEco 入口工程（entry_desktop，deviceTypes: 2in1）
+HarmonyOS/                     DevEco 入口工程（entry_desktop，deviceTypes: tablet / 2in1；entry_mobile 仅保留源码、不参与构建）
 app-src/                       React 前端 + Rust 后端
   ├─ src/                      React/TS 源码
   ├─ src-tauri/                Rust（Tauri 2.x）源码
