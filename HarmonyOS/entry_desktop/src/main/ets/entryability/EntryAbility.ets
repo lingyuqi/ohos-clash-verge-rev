@@ -35,7 +35,7 @@ import { vpnExtension, socket, connection } from '@kit.NetworkKit';
 import { fileIo } from '@kit.CoreFileKit';
 
 // [鸿蒙化] Phase 3: VPN Extension 常量（bundleName 见 AppScope/app.json5）
-const VPN_EXT_BUNDLE: string = 'io.github.clash_verge_rev.clash_verge_rev';
+const VPN_EXT_BUNDLE: string = 'com.clashverge.rev';
 const VPN_EXT_ABILITY: string = 'VpnExtAbility';
 // [鸿蒙化] v9: 判活常量（与 VpnExtAbility.ets 的墓碑/心跳/needfd 约定配套）
 // app_home 子目录双命名（Rust app_home_dir 与 Extension 候选枚举对称）

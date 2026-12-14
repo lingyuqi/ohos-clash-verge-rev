@@ -58,7 +58,7 @@ use crate::process::AsyncHandler;
 const SOCK_NAME: &str = "vpn_bridge.sock";
 /// 子目录命名形态 ×3（与 VpnExtAbility.ets 的 BUNDLE_NAME / APP_ID_DASHED 一致）：
 /// 直接放根目录 / 根/bundleName/ / 根/APP_ID(连字符)/
-const BUNDLE_NAME: &str = "io.github.clash_verge_rev.clash_verge_rev";
+const BUNDLE_NAME: &str = "com.clashverge.rev";
 const APP_ID_DASHED: &str = "io.github.clash-verge-rev.clash-verge-rev";
 /// sun_path 上限（含 NUL）
 const SUN_PATH_MAX: usize = 108;

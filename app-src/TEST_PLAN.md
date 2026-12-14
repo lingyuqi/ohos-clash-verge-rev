@@ -41,7 +41,7 @@
 | R-03 | mixed-port 监听 | `curl -s -m 20 -x http://127.0.0.1:7897 -o /dev/null -w "%{http_code}" http://connectivitycheck.platform.hicloud.com/generate_204` | 204 | ☐ |
 | R-04 | 经代理访问百度 | `curl -s -m 20 -x http://127.0.0.1:7897 -o /dev/null -w "%{http_code}" http://www.baidu.com` | 200 | ☐ |
 | R-05 | REST configs（无鉴权） | `curl -s -m 5 http://127.0.0.1:9097/configs` | 401 JSON | ☐ |
-| R-06 | geo 文件落盘 | 检查 `hdc shell "ls /data/storage/el2/base/files/io.github.clash_verge_rev.clash_verge_rev/"` | country.mmdb 等存在 | ☐ |
+| R-06 | geo 文件落盘 | 检查 `hdc shell "ls /data/storage/el2/base/files/com.clashverge.rev/"` | country.mmdb 等存在 | ☐ |
 | R-07 | vpn_bridge socket | `hdc shell "ls /data/storage/el2/base/files/*/vpn_bridge.sock"` | socket 文件存在 | ☐ |
 | R-08 | TUN 接口（VPN 连接时） | `hdc shell "ifconfig | grep -A2 tun"` | vpn-tun 接口有 IP | ☐ |
 | R-09 | TUN 路由接管 | `curl -s -m 10 http://www.baidu.com`（不设代理直接访问） | 200（TUN 劫持流量） | ☐ |

@@ -78,7 +78,7 @@ import vpnbridge from 'libvpnbridge.so';
 
 const TAG: string = 'VpnExtAbility';
 const DOMAIN: number = 0x0000;
-const BUNDLE_NAME: string = 'io.github.clash_verge_rev.clash_verge_rev';
+const BUNDLE_NAME: string = 'com.clashverge.rev';
 const APP_ID_DASHED: string = 'io.github.clash-verge-rev.clash-verge-rev';
 const SOCK_NAME: string = '/vpn_bridge.sock';
 const RELAY_RETRY_MAX: number = 40;
