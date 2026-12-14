@@ -2,6 +2,7 @@
 
 > **Clash Verge Rev 的 HarmonyOS / OpenHarmony 移植版（非官方）。**
 > 本项目与 clash-verge-rev 上游团队无隶属关系，未获其背书。基于 v2.5.2 (`28f2efc`) 移植。
+> 来源、版权分工与第三方组件：[NOTICE.md](NOTICE.md)；许可见 [LICENSE](LICENSE)。
 
 把桌面端 Clash Verge Rev 的 React 界面与 Rust 后端搬到 HarmonyOS，把 mihomo 内核从
 "独立进程" 改为**进程内 dlopen 共享库**，用 `VpnExtAbility` + fd 中继实现 TUN 接管。
@@ -100,7 +101,8 @@ scripts/                       构建与签名脚本
 
 ## 许可与致谢
 
-以 **GNU GPL v3** 发布，见 [LICENSE](LICENSE)。第三方组件与数据来源逐项列于 [NOTICE.md](NOTICE.md)。
+以 **GNU GPL v3** 发布，见 [LICENSE](LICENSE)；本移植新增部分 © 2026 smy，同样以 GPL-3.0 发布。
+第三方组件、数据来源与版权分工逐项列于 [NOTICE.md](NOTICE.md)。
 
 特别致谢 [clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev)、
 [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)、

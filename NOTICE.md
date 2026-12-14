@@ -3,6 +3,16 @@
 本项目是 **clash-verge-rev v2.5.2**（commit `28f2efc504059b1dc75c793618b775c8e1b2a5f1`）的
 HarmonyOS / OpenHarmony 移植，整体以 **GNU GPL v3** 发布。以下逐项列明其来源与许可。
 
+## 版权分工
+
+| 范围 | 版权 | 许可 |
+|---|---|---|
+| 上游 clash-verge-rev | 上游团队及其贡献者 | GPL-3.0 |
+| 本移植新增部分（`HarmonyOS/` 入口工程、`deps/mihomo-ohos/` 进程内 dlopen 桥接与 syscall shim、`VpnExtAbility` TUN 实现、`scripts/`、`docs/`） | © 2026 smy | GPL-3.0 |
+
+GPL-3.0 的许可证正文不允许修改（"changing it is not allowed"），所以版权声明不写进
+`LICENSE`，而是在本文件与源码中声明。
+
 ## 1. 上游项目
 
 | 组件 | 版本 / 提交 | 许可 | 地址 |
