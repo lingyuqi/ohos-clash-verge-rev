@@ -1,0 +1,55 @@
+{
+  "upstream": {
+    "url": "https://github.com/clash-verge-rev/clash-verge-rev",
+    "commit": "28f2efc504059b1dc75c793618b775c8e1b2a5f1"
+  },
+  "port": {
+    "status": "built",
+    "verified_at": "2026-09-15",
+    "device_tested": true,
+    "device": "HUAWEI MateBook Fold (2in1), HarmonyOS"
+  },
+  "toolchain": {
+    "tauri": "2.10.3 (ohdev workspace, git mirror rev 3032e2a)",
+    "rust": "1.98.0 (target aarch64-unknown-linux-ohos)",
+    "node": "24",
+    "package_manager": "pnpm",
+    "deveco": "DevEco Studio command-line tools (hvigorw/ohpm)",
+    "sdk_api": "6.0.0(20) / API 26 NDK toolchain"
+  },
+  "build": {
+    "working_directory": "HarmonyOS",
+    "preSteps": [
+      "sh tools/setup-ohdev-patch.sh",
+      "cd app-src && pnpm install && pnpm build",
+      "bash app-src/rebuild-so.sh release"
+    ],
+    "command": "hvigorw --no-daemon -p product=default -p module=entry_desktop@default assembleHap",
+    "hap": "entry_desktop/build/default/outputs/default/entry_desktop-default-unsigned.hap",
+    "abi": ["arm64-v8a"]
+  },
+  "native_libraries": [
+    {
+      "path": "app-src/src-tauri/gen/ohos/entry_desktop/libs/arm64-v8a/libmihomo_ohos.so",
+      "size": 39102832,
+      "sha256": "c5be2c583d6c00ed7b6b7452ab99c442dca9993e9765857c2af9ee93ba438cb1",
+      "source": "deps/mihomo-ohos (mihomo Alpha 1.10.0-era + OHOS bridge/shims), see deps/mihomo-ohos/OHOS_BUILD.md",
+      "license": "GPL-3.0"
+    },
+    {
+      "path": "app-src/src-tauri/gen/ohos/entry_desktop/libs/arm64-v8a/libapp_lib.so",
+      "size": 42551104,
+      "sha256": "3766dbcf620d128284d7298b314c25a3d1add7c37a5db5acb56bf3cd8392cc37",
+      "source": "app-src rebuild-so.sh release (frontend dist embedded via tauri generate_context!)",
+      "license": "GPL-3.0 (derivative of clash-verge-rev)"
+    }
+  ],
+  "capability_changes": [
+    { "capability": "mihomo core (sidecar process)", "decision": "reimplemented", "reason": "dlopen library mode, in-process, no root/system service" },
+    { "capability": "TUN virtual network card", "decision": "reimplemented", "reason": "VpnExtAbility + SCM_RIGHTS fd relay + StartConfigFileWithTunFd; tombstone/heartbeat respawn self-healing" },
+    { "capability": "system proxy (sysproxy/PAC)", "decision": "disabled", "reason": "no public OHOS API; SET_PAC_URL is system_basic ACL-gated and cannot be requested by a normal app; UI directs users to TUN mode" },
+    { "capability": "app auto-update", "decision": "disabled", "reason": "updater stubbed; internal distribution via HAP reinstall" },
+    { "capability": "launch on boot", "decision": "disabled", "reason": "no platform API" },
+    { "capability": "privileged system service (clash-verge-service)", "decision": "disabled", "reason": "not needed in library mode" }
+  ]
+}

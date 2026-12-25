@@ -672,3 +672,20 @@ may consider it more useful to permit linking proprietary applications with
 the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
+
+---------------------------------------------------------------------------
+Copyright (C) 2026 <PROJECT_MAINTAINER>
+
+This program is a HarmonyOS/OpenHarmony port of clash-verge-rev v2.5.2
+(https://github.com/clash-verge-rev/clash-verge-rev, commit 28f2efc),
+which is licensed under the GNU General Public License version 3.
+
+Modifications for HarmonyOS/OpenHarmony are distributed under the same
+license. The Corresponding Source of this distribution is available at
+https://github.com/lingyuqi/ohos-clash-verge-rev
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+---------------------------------------------------------------------------

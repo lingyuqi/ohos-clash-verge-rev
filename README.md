@@ -1,131 +1,115 @@
-<h1 align="center">
-  <img src="./src-tauri/icons/icon.png" alt="Clash" width="128" />
-  <br>
-  Continuation of <a href="https://github.com/zzzgydi/clash-verge">Clash Verge</a>
-  <br>
-</h1>
+# ohos-clash-verge-rev
 
-<h3 align="center">
-A Clash Meta GUI based on <a href="https://github.com/tauri-apps/tauri">Tauri</a>.
-</h3>
+> **Clash Verge Rev 的 HarmonyOS / OpenHarmony 移植版（非官方）。**
+> 本项目与 clash-verge-rev 上游团队无隶属关系，未获其背书。基于 v2.5.2 (`28f2efc`) 移植。
+> 来源、版权分工与第三方组件：[NOTICE.md](NOTICE.md)；许可见 [LICENSE](LICENSE)。
 
-<p align="center">
-  Languages:
-  <a href="./README.md">简体中文</a> ·
-  <a href="./docs/README_en.md">English</a> ·
-  <a href="./docs/README_es.md">Español</a> ·
-  <a href="./docs/README_ru.md">Русский</a> ·
-  <a href="./docs/README_ja.md">日本語</a> ·
-  <a href="./docs/README_ko.md">한국어</a> ·
-  <a href="./docs/README_fa.md">فارسی</a>
-</p>
+把桌面端 Clash Verge Rev 的 React 界面与 Rust 后端搬到 HarmonyOS，把 mihomo 内核从
+"独立进程" 改为**进程内 dlopen 共享库**，用 `VpnExtAbility` + fd 中继实现 TUN 接管。
 
-## Preview
+## 验证状态
 
-| Dark                             | Light                             |
-| -------------------------------- | --------------------------------- |
-| ![预览](./docs/preview_dark.png) | ![预览](./docs/preview_light.png) |
+| 环节 | 状态 | 说明 |
+|---|---|---|
+| 前端构建 | ✅ 已验证 | pnpm 12 / node ≥20，Vite 产物约 19 s |
+| Rust 交叉编译 | ✅ 已验证 | `aarch64-unknown-linux-ohos`，554 crates，约 7 分钟 |
+| HAP 打包 | ✅ 已验证 | DevEco Command Line Tools 6.1.1 / hvigor 6.24.3 |
+| 签名 | ⚠️ 需自备 | 本仓库**不含**任何证书；见 [docs/SIGNING.md](docs/SIGNING.md) |
+| 安装 / 启动 / 内核冒烟 | ⚠️ 需自备签名材料 | 华为设备仅接受 AGC 签发并与本 bundle、本机 UDID 绑定的 Profile |
 
-## Install
+> 只想看代码？可以跳过签名直接构建出 `*-unsigned.hap`；想装机则必须准备自己的签名材料。
 
-请到发布页面下载对应的安装包：[Release page](https://github.com/clash-verge-rev/clash-verge-rev/releases)<br>
-Go to the [Release page](https://github.com/clash-verge-rev/clash-verge-rev/releases) to download the corresponding installation package<br>
-Supports Windows (x64/x86), Linux (x64/arm64) and macOS 11+ (intel/apple).
+## 能力对照
 
-#### 我应当怎样选择发行版
+| 能力 | 状态 | 实现方式 |
+|---|---|---|
+| mihomo 内核 | ✅ 进程内 | `dlopen("libmihomo_ohos.so")`，无 root、无系统服务 |
+| TUN 虚拟网卡 | ✅ | `VpnExtAbility` + `SCM_RIGHTS` fd 中继 + 崩溃自动重启 |
+| 系统代理 / PAC | ❌ 已禁用 | OHOS 无公开 API（`SET_PAC_URL` 为 system_basic ACL），界面引导改用 TUN |
+| 开机自启 | ❌ 已禁用 | 无平台 API |
+| 应用自动更新 | ❌ 已禁用 | 以 HAP 覆盖安装代替 |
 
-| 版本        | 特征                                     | 链接                                                                                   |
-| :---------- | :--------------------------------------- | :------------------------------------------------------------------------------------- |
-| Stable      | 正式版，高可靠性，适合日常使用。         | [Release](https://github.com/clash-verge-rev/clash-verge-rev/releases)                 |
-| Alpha(废弃) | 测试发布流程。                           | [Alpha](https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/alpha)         |
-| AutoBuild   | 滚动更新版，适合测试反馈，可能存在缺陷。 | [AutoBuild](https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/autobuild) |
+## 快速开始
 
-#### 安装说明和常见问题，请到 [文档页](https://clash-verge-rev.github.io/) 查看
+前置：DevEco Studio 6.1.1（或同版本 Command Line Tools）、Node ≥ 20、Rust 1.95.0（`rust-toolchain.toml` 已钉版本）、pnpm。
 
-### TG 频道: [@clash_verge_rev](https://t.me/clash_verge_re)
+```bash
+# 1. 还原 Tauri 的 OHOS 补丁（把 __REPO_ROOT__ 换成本机路径；会让工作树变脏，提交前记得还原）
+sh tools/setup-ohdev-patch.sh
 
----
+# 2. 前端依赖与产物
+cd app-src
+pnpm install --frozen-lockfile
+pnpm web:build            # tsc --noEmit && vite build → app-src/dist
 
-## Promotion
+# 3. 交叉编译 Rust 动态库并拷入 DevEco 工程的 libs/（首次约 7 分钟）
+#    这一步会自动探测 OHOS NDK（scripts/env-ohos.sh），无需手工 export
+bash rebuild-so.sh release
+cd ..
 
-### ✈️ [狗狗加速 —— 技术流机场 Doggygo VPN](https://verge.dginv.click/#/register?code=oaxsAGo6)
+# 4. 打包 HAP（无签名配置，产出 *-unsigned.hap）
+./scripts/build.sh
 
-🚀 高性能海外技术流机场，支持免费试用与优惠套餐，全面解锁流媒体及 AI 服务，全球首家采用 **QUIC 协议**。
-
-🎁 使用 **Clash Verge 专属邀请链接** 注册即送 **3 天免费试用**，每日 **1GB 流量**：👉 [点此注册](https://verge.dginv.click/#/register?code=oaxsAGo6)
-
-#### **核心优势：**
-
-- 📱 自研 iOS 客户端（业内"唯一"）技术经得起考验，极大**持续研发**投入
-- 🧑‍💻 **12小时真人客服**(顺带解决 Clash Verge 使用问题)
-- 💰 优惠套餐每月**仅需 21 元，160G 流量，年付 8 折**
-- 🌍 海外团队，无跑路风险，高达 50% 返佣
-- ⚙️ **集群负载均衡**设计，**负载监控和随时扩容**，高速专线(兼容老客户端)，极低延迟，无视晚高峰，4K 秒开
-- ⚡ 全球首家**Quic 协议机场**，现已上线更快的 Quic 类协议(Clash Verge 客户端最佳搭配)
-- 🎬 解锁**流媒体及 主流 AI**
-
-🌐 官网：👉 [https://狗狗加速.com](https://verge.dginv.click/#/register?code=oaxsAGo6)
-
-### 🤖 [GPTKefu —— 与 Crisp 深度整合的 AI 智能客服平台](https://gptkefu.com)
-
-- 🧠 深度理解完整对话上下文 + 图片识别，自动给出专业、精准的回复，告别机械式客服。
-- ♾️ **不限回答数量**，无额度焦虑，区别于其他按条计费的 AI 客服产品。
-- 💬 售前咨询、售后服务、复杂问题解答，全场景轻松覆盖，真实用户案例已验证效果。
-- ⚡ 3 分钟极速接入，零门槛上手，即刻提升客服效率与客户满意度。
-- 🎁 高级套餐免费试用 14 天，先体验后付费：👉 [立即试用](https://gptkefu.com)
-- 📢 智能客服TG 频道：[@crisp_ai](https://t.me/crisp_ai)
-
----
-
-## Features
-
-- 基于性能强劲的 Rust 和 Tauri 2 框架
-- 内置[Clash.Meta(mihomo)](https://github.com/MetaCubeX/mihomo)内核，并支持切换 `Alpha` 版本内核。
-- 简洁美观的用户界面，支持自定义主题颜色、代理组/托盘图标以及 `CSS Injection`。
-- 配置文件管理和增强（Merge 和 Script），配置文件语法提示。
-- 系统代理和守卫、`TUN(虚拟网卡)` 模式。
-- 可视化节点和规则编辑
-- WebDav 配置备份和同步
-
-### FAQ
-
-Refer to [Doc FAQ Page](https://clash-verge-rev.github.io/faq/windows.html)
-
-### Donation
-
-[捐助Clash Verge Rev的开发](https://github.com/sponsors/clash-verge-rev)
-
-## Development
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for more details.
-
-To run the development server, execute the following commands after all prerequisites for **Tauri** are installed:
-
-```shell
-pnpm i
-pnpm run prebuild
-pnpm dev
+# 5. 用自己的证书签名并安装
+./scripts/sign-hap.sh HarmonyOS/entry_desktop/build/default/outputs/default/entry_desktop-default-unsigned.hap
+hdc install -r HarmonyOS/entry_desktop/build/default/outputs/default/entry_desktop-default-signed.hap
 ```
 
-## Contributions
+> **不要**用 `cargo build` 直接代替第 3 步：交叉编译需要 `CC_aarch64_unknown_linux_ohos`、
+> `CARGO_TARGET_AARCH64_UNKNOWN_LINUX_OHOS_LINKER`、`RUSTFLAGS` 等一整套环境，
+> 缺了会在 `ring` 等含 C 代码的 crate 上失败（`cc: unknown target aarch64-unknown-linux-ohos`）。
+> 手工构建时先 `source scripts/env-ohos.sh`。
+>
+> `pnpm run prebuild` 只用于下载**桌面端**的 mihomo sidecar 二进制（需要访问 GitHub Releases），
+> 与鸿蒙构建无关，可跳过。
 
-Issue and PR welcome!
+**关于 mihomo 内核库**：`libmihomo_ohos.so` 不入库。需要 OpenHarmony 版 Go 工具链，
+按 [deps/mihomo-ohos/OHOS_BUILD.md](deps/mihomo-ohos/OHOS_BUILD.md) 自行构建后放入
+`deps/mihomo-ohos/`，`rebuild-so.sh` 会自动同步进 HAP。缺少它时应用仍可启动并完成界面渲染，
+但内核状态为 NotRunning（`dlopen` 失败按设计不 panic）。
 
-## Acknowledgement
+## 目录结构
 
-Clash Verge rev was based on or inspired by these projects and so on:
+```
+HarmonyOS/                     DevEco 入口工程（entry_desktop，deviceTypes: tablet / 2in1；entry_mobile 仅保留源码、不参与构建）
+app-src/                       React 前端 + Rust 后端
+  ├─ src/                      React/TS 源码
+  ├─ src-tauri/                Rust（Tauri 2.x）源码
+  └─ src-tauri/gen/ohos/       Tauri 生成的 OHOS 工程（与 HarmonyOS/ 同步）
+deps/                          原生依赖与 mihomo OHOS 桥接
+tauri-src/ohdev-workspace.git  Tauri OHOS fork 的只读镜像（构建期 patch 源）
+tools/                         构建辅助脚本
+scripts/                       构建与签名脚本
+```
 
-- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): A Clash GUI based on tauri. Supports Windows, macOS and Linux.
-- [tauri-apps/tauri](https://github.com/tauri-apps/tauri): Build smaller, faster, and more secure desktop applications with a web frontend.
-- [Dreamacro/clash](https://github.com/Dreamacro/clash): A rule-based tunnel in Go.
-- [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo): A rule-based tunnel in Go.
-- [Fndroid/clash_for_windows_pkg](https://github.com/Fndroid/clash_for_windows_pkg): A Windows/macOS GUI based on Clash.
-- [vitejs/vite](https://github.com/vitejs/vite): Next generation frontend tooling. It's fast!
+## 常见问题
 
-## License
+| 现象 | 原因 / 处置 |
+|---|---|
+| `failed to read .../deps/xxx/Cargo.toml` | 未执行 `sh tools/setup-ohdev-patch.sh` |
+| `E0463: target aarch64-unknown-linux-ohos may not be installed` | `rustup target add aarch64-unknown-linux-ohos --toolchain 1.95.0` |
+| `spurious network error ... 127.0.0.1:xxxxx` | `~/.cargo/config` 里的代理失效，构建时加 `--config 'http.proxy=""'` |
+| `install bundle failed: code 9568320` | 装的是 unsigned HAP，先签名 |
+| `install bundle failed: code 9568257` | 设备不信任你的证书链，改走 AGC 自动签名 |
+| `WARN: No signingConfig found` | 正常现象，`signingConfigs` 恒为空 |
+| `ERR_PNPM_LOCKFILE_CONFIG_MISMATCH` | 缺少 `app-src/pnpm-workspace.yaml`（`overrides` 在里面），不要单独复制 package.json |
+| `ERR_PNPM_IGNORED_BUILDS` | `pnpm-workspace.yaml` 的 `allowBuilds` 存在未填写的占位符，或用了更高的 pnpm 主版本 |
+| `cc: unknown target aarch64-unknown-linux-ohos` | 没走 `rebuild-so.sh` / 没 `source scripts/env-ohos.sh` |
+| 找不到 `~/.harmonybrew` | 该路径是 OpenHarmony PC 布局；macOS/Windows 用 DevEco SDK，`env-ohos.sh` 会自动探测 |
 
-GPL-3.0 License. See [License here](./LICENSE) for details.
+完整签名流程与报错表见 [docs/SIGNING.md](docs/SIGNING.md)。
 
-<p align="right">
-  <sub><a href="https://sponsorship.forztn.com/github/clash-verge-rev/clash-verge-rev">Supported By ForZTN</a></sub>
-</p>
+## 许可与致谢
+
+以 **GNU GPL v3** 发布，见 [LICENSE](LICENSE)；本移植新增部分 © 2026 smy，同样以 GPL-3.0 发布。
+第三方组件、数据来源与版权分工逐项列于 [NOTICE.md](NOTICE.md)。
+
+特别致谢 [clash-verge-rev](https://github.com/clash-verge-rev/clash-verge-rev)、
+[MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)、
+[Tauri](https://github.com/tauri-apps/tauri) 及其 OpenHarmony fork。
+
+## 免责声明
+
+本项目仅供学习与研究网络代理技术。本仓库**不提供**任何节点、订阅或服务器，
+也不含任何推广链接。使用者须自行确认所在地区的法律法规并承担使用后果。
+作者不对因使用本项目造成的任何损失负责。

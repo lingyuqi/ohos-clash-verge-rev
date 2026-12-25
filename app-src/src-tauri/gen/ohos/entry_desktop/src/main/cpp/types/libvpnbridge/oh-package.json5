@@ -1,0 +1,6 @@
+{
+  "name": "libvpnbridge.so",
+  "types": "./Index.d.ts",
+  "version": "1.0.0",
+  "description": "SCM_RIGHTS TUN fd relay for VpnExtAbility (clash-verge OHOS Phase 3)"
+}
