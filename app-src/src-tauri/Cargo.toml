@@ -1,0 +1,202 @@
+[package]
+name = "clash-verge"
+version = "2.5.2"
+description = "clash verge"
+authors = ["zzzgydi", "Tunglies", "wonfen", "MystiPanda"]
+license = "GPL-3.0-only"
+repository = "https://github.com/clash-verge-rev/clash-verge-rev.git"
+default-run = "clash-verge"
+build = "build.rs"
+edition = "2024"
+rust-version = "1.95"
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+verge-dev = ["clash_verge_logger/color"]
+tauri-dev = []
+tokio-trace = ["console-subscriber"]
+clippy = ["tauri/test"]
+tracing = []
+
+[package.metadata.bundle]
+identifier = "io.github.clash-verge-rev.clash-verge-rev"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+clash-verge-draft = { workspace = true }
+clash-verge-logging = { workspace = true }
+clash-verge-signal = { workspace = true }
+clash-verge-i18n = { workspace = true }
+clash-verge-limiter = { workspace = true }
+tauri-plugin-clash-verge-sysinfo = { workspace = true }
+tauri-plugin-clipboard-manager = { workspace = true }
+tauri = { workspace = true, features = [
+  "protocol-asset",
+  "image-png",
+] }
+parking_lot = { workspace = true }
+anyhow = { workspace = true }
+tokio = { workspace = true }
+compact_str = { workspace = true }
+flexi_logger = { workspace = true }
+log = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+serde_yaml_ng = { workspace = true }
+smartstring = { workspace = true, features = ["serde"] }
+bitflags = { workspace = true }
+warp = { version = "0.4.3", features = ["server"] }
+open = "5.3.6"
+dunce = "1.0.5"
+nanoid = "0.5"
+chrono = "0.4.45"
+boa_engine = "0.21.1"
+once_cell = { version = "1.21.4", features = ["parking_lot"] }
+percent-encoding = "2.3.2"
+# [鸿蒙化] reqwest/reqwest_dav/rustls/tokio-rustls 按 target 拆分（见文件尾部）：
+# ohos 禁用 aws-lc-rs（aws-lc-sys 无法用 harmonybrew NDK 交叉编译 cmake），仅用 ring provider
+regex = "1.12.4"
+# [鸿蒙化] sysproxy 桌面专属 → 移入 cfg(not(target_env="ohos"))（见文件尾部）
+network-interface = { version = "2.0.5", features = ["serde"] }
+tauri-plugin-shell = "2.3.5"
+tauri-plugin-dialog = "2.7.1"
+tauri-plugin-fs = "2.5.1"
+tauri-plugin-process = "2.3.1"
+# [鸿蒙化] deep-link / window-state 裁剪 → 移入 cfg(not(target_env="ohos"))
+zip = "8.6.0"
+# [鸿蒙化] reqwest_dav 默认特性启用 reqwest/default(aws-lc-rs) → 按 target 拆分（见文件尾部）
+serde-xml-rs = "0.6.0"
+aes-gcm = { version = "0.11.0" }
+base64 = "0.22.1"
+getrandom = "0.4.3"
+futures = "0.3.32"
+gethostname = "1.1.0"
+scopeguard = "1.2.0"
+tauri-plugin-notification = "2.3.3"
+tokio-stream = "0.1.18"
+backon = { version = "1.6.0", features = ["tokio-sleep"] }
+tauri-plugin-http = "2.5.9"
+console-subscriber = { version = "0.5.0", optional = true }
+# [鸿蒙化] tauri-plugin-devtools 裁剪（OHOS 不适用）
+# [鸿蒙化] 自有 git 依赖本地化（github 不可达，决策见可行性分析 §4.4）
+tauri-plugin-mihomo = { path = "../../deps/tauri-plugin-mihomo" }
+clash_verge_logger = { path = "../../deps/clash-verge-logger" }
+async-trait = "0.1.89"
+clash_verge_service_ipc = { version = "2.6.6", features = [
+  "client",
+], path = "../../deps/clash-verge-service-ipc" }
+arc-swap = "1.9.2"
+# [鸿蒙化] tokio-rustls / rustls 按 target 拆分（默认特性含 aws_lc_rs，OHOS 不可编译）
+webpki-roots = "1.0.8"
+rust_iso3166 = "0.2.0"
+# [鸿蒙化] dark-light 主题探测桌面专属 → 移入 cfg(not(target_env="ohos"))，OHOS 侧用固定主题兜底
+windows-sys.workspace = true
+bytes = "1.12.0"
+tokio-util = { version = "0.7.18", features = ["time"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6.4"
+objc2-foundation = { version = "0.3.2", features = [
+  "NSString",
+  "NSDictionary",
+  "NSAttributedString",
+] }
+objc2-app-kit = { version = "0.3.2", features = [
+  "NSAttributedString",
+  "NSStatusItem",
+  "NSStatusBarButton",
+  "NSButton",
+  "NSControl",
+  "NSResponder",
+  "NSView",
+  "NSFont",
+  "NSFontDescriptor",
+  "NSColor",
+  "NSParagraphStyle",
+  "NSStringDrawing",
+  "NSText",
+] }
+
+[target.'cfg(windows)'.dependencies]
+deelevate = { workspace = true }
+runas = "=1.2.0"
+winreg = "0.56.0"
+windows = { version = "0.62.2", features = ["Win32_Globalization"] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios", target_env = "ohos")))'.dependencies]
+tauri-plugin-autostart = "2.5.1"
+tauri-plugin-global-shortcut = "2.3.2"
+tauri-plugin-updater = "2.10.1"
+
+# [鸿蒙化] 桌面专属依赖（OHOS 不编译；原 github git 依赖本地化，github 不可达）
+[target.'cfg(not(target_env = "ohos"))'.dependencies]
+sysproxy = { path = "../../deps/sysproxy-rs", features = [
+  "guard",
+] }
+dark-light = { path = "../../deps/dark-light" }
+tauri-plugin-deep-link = "2.4.9"
+tauri-plugin-window-state = "2.4.1"
+# [鸿蒙化] reqwest 桌面用默认 aws-lc-rs provider（OHOS 无法交叉编译 aws-lc-sys cmake）
+reqwest = { version = "0.13.4", features = [
+  "json",
+  "cookies",
+  "gzip",
+  "rustls",
+  "form",
+] }
+reqwest_dav = "0.3.3"
+# [鸿蒙化] rustls/tokio-rustls 桌面默认（含 aws_lc_rs）；ring provider 代码直接使用
+tokio-rustls = "0.26.4"
+rustls = { version = "0.23.41", features = ["ring"] }
+
+# [鸿蒙化] OHOS 必需（mobile_entry_point 宏，KB: build-fail-napi-derive-ohos-not-found）
+[target.'cfg(target_env = "ohos")'.dependencies]
+napi-ohos = "1"
+napi-derive-ohos = "1"
+# [鸿蒙化] Phase 2：运行时 dlopen libmihomo_ohos.so（无链接期依赖）。
+# 复用依赖树已有 0.9（napi-sys-ohos 传递依赖），避免引入第二版本。
+libloading = "0.9"
+# [鸿蒙化] Phase 3：VPN TUN fd 中继 —— recvmsg/SCM_RIGHTS 解析需 libc；
+# tokio 追加 "net" 特性（UnixListener；与主 [dependencies] 的 workspace tokio 特性合并）
+libc = "0.2"
+tokio = { workspace = true, features = ["net"] }
+hilog = "*"
+openharmony-ability = "1.0.0-beta.0"
+# [鸿蒙化] reqwest/rustls OHOS 侧禁用 aws-lc-rs，改用 no-provider + 进程级 ring provider（见 lib.rs install_default）
+reqwest = { version = "0.13.4", default-features = false, features = [
+  "json",
+  "cookies",
+  "gzip",
+  "form",
+  "rustls-no-provider",
+  "charset",
+  "http2",
+  "system-proxy",
+] }
+reqwest_dav = { version = "0.3.3", default-features = false, features = [
+  "rustls-tls-no-provider",
+] }
+rustls = { version = "0.23.41", default-features = false, features = [
+  "ring",
+  "std",
+  "tls12",
+  "logging",
+] }
+tokio-rustls = { version = "0.26.4", default-features = false, features = [
+  "ring",
+  "logging",
+  "tls12",
+] }
+
+[dev-dependencies]
+criterion = { workspace = true }
+
+[lints]
+workspace = true
